@@ -1,57 +1,33 @@
-import React, { useState } from "react";
-import html2canvas from "html2canvas";
-import { jsPDF } from "jspdf";
+import React from "react";
 
 import "./DownloadPdfButton.scss";
 
+const PDF_FILENAME = "adam_hewitt_cv";
+
+/**
+ * Opens the browser's print dialog, where the CV can be saved as a PDF.
+ * The print layout comes from print.scss, so the PDF contains real,
+ * selectable text and clickable links rather than a screenshot.
+ */
 const DownloadPdfButton = () => {
-    const [loading, setLoading] = useState(false);
+    const handleDownload = () => {
+        // Browsers use the document title as the default PDF file name.
+        const originalTitle = document.title;
+        const restoreTitle = () => {
+            document.title = originalTitle;
+            window.removeEventListener("afterprint", restoreTitle);
+        };
 
-    const handleDownload = async () => {
-        setLoading(true);
+        window.addEventListener("afterprint", restoreTitle);
+        document.title = PDF_FILENAME;
 
-        const filename = "adam_hewitt_cv.pdf";
-        const pdf = new jsPDF("p", "mm");
-
-        const element = document.getElementById("root");
-
-        const canvas = await html2canvas(element);
-        const imgData = canvas.toDataURL("image/png");
-
-        const imgWidth = 210;
-        const imgHeight = canvas.height * imgWidth / canvas.width;
-        const pageHeight = 295;
-
-        let position = 0;
-
-        pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
-
-        let heightLeft = imgHeight - pageHeight;
-        while (heightLeft >= 0) {
-            position = heightLeft - imgHeight;
-            pdf.addPage();
-            pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
-            heightLeft -= pageHeight;
-        }
-
-        var blob = pdf.output("blob");
-        window.open(URL.createObjectURL(blob));
-
-        setLoading(false);
+        window.print();
     };
 
     return (
-        <div>
-            <button id="download_pdf" onClick={() => handleDownload()}>
-                <p>
-                    {!loading &&
-                        <>Download PDF</>
-                    }
-
-                    {loading &&
-                        <i className="spinner-grow text-light"></i>
-                    }
-                </p>
+        <div className="d-print-none">
+            <button id="download_pdf" type="button" onClick={handleDownload}>
+                <p>Download PDF</p>
             </button>
         </div>
     );

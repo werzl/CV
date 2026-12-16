@@ -5,10 +5,6 @@ const CopyWebpackPlugin = require("copy-webpack-plugin");
 
 module.exports = env => {
     return {
-        externals: {
-            canvg: "canvg",
-            dompurify: "dompurify"
-        },
         resolve: {
             modules: [
                 path.resolve("./src"),
