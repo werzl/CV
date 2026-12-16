@@ -11,6 +11,7 @@ import Achievements from "./Achievements/Achievements";
 import Certifications from "./Certifications/Certifications";
 
 import "../bootstrap.css";
+import "../print.scss";
 
 const App = () => {
     return (
